@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MapleLeaf Dashboard (locked)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    /* (same CSS as your locked code) */
+    html,body { height:100%; margin:0; font-family: Arial, sans-serif; }
+    header { height:64px; background:#2c3e50; color:#fff; display:flex; align-items:center; justify-content:center; gap:12px; box-shadow:0 2px 6px rgba(0,0,0,0.15); }
+    header img { height:40px; width:auto; }
+    header h1 { font-size:20px; margin:0; letter-spacing:1px; }
+    .container { display:flex; height: calc(100% - 64px); }
+    #sidebar { width:260px; background:#f8f9fa; border-right:1px solid #d1d5da; padding:16px; box-sizing:border-box; display:flex; flex-direction:column; gap:12px; }
+    .phase-btn { background:#0078d7; color:#fff; border:none; padding:10px; border-radius:6px; cursor:pointer; text-align:left; width:100%; font-weight:600; box-shadow: 0 2px 6px rgba(0,0,0,0.07); }
+    .phase-btn:hover { background:#005fa1; }
+    .nested { margin-top:8px; margin-left:12px; display:none; flex-direction:column; gap:8px; }
+    .map-btn { background:#1abc9c; color:#fff; border:none; padding:8px; border-radius:6px; cursor:pointer; text-align:left; font-weight:600; }
+    .map-btn:hover { background:#14927b; }
+    .file-btn { background:#ececec; color:#222; border:none; padding:8px; border-radius:6px; cursor:pointer; text-align:left; }
+    .file-btn:hover { background:#e0e0e0; }
+    .circle-btn { width:28px; height:28px; border-radius:50%; border:2px solid #555; cursor:pointer; box-shadow: inset 0 1px 2px rgba(0,0,0,0.25); }
+    .circle-btn:hover { transform: scale(1.1); }
+    .main { flex:1; position:relative; display:flex; flex-direction:column; }
+    #map { flex:1; }
+    .basemap-square { position:absolute; top:86px; right:20px; width:42px; height:42px; border-radius:8px; display:flex; align-items:center; justify-content:center; background: linear-gradient(145deg,#d0d0d0,#f0f0f0); box-shadow: 0 6px 14px rgba(0,0,0,0.28), inset 0 2px 6px rgba(255,255,255,0.45); cursor:pointer; z-index:1400; }
+    .basemap-panel { position:absolute; top:136px; right:20px; width:220px; background:linear-gradient(180deg,#efefef,#dedede); border-radius:10px; padding:10px; box-shadow:0 10px 30px rgba(0,0,0,0.25); display:none; z-index:1400; }
+    .basemap-row { display:flex; align-items:center; gap:10px; padding:6px; cursor:pointer; border-radius:6px; }
+    .basemap-row:hover { background: rgba(0,0,0,0.03); }
+    .basemap-dot { width:14px; height:14px; border-radius:50%; border:2px solid #555; box-shadow: inset 0 1px 2px rgba(0,0,0,0.25); }
+    .basemap-dot.filled { background:#fff; box-shadow: 0 0 8px rgba(255,255,255,0.85); border-color:#fff; }
+    .consultant { margin-top:auto; display:flex; align-items:center; gap:10px; padding-top:6px; border-top:1px solid #e3e6e8; font-weight:700; font-size:13px; line-height:1.05; }
+    .consultant .text { display:flex; flex-direction:column; }
+    .consultant img { height:36px; width:auto; }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <img src="mapleleaf.png" alt="Maple Leaf">
+    <h1>MAPLELEAF DASHBOARD</h1>
+  </header>
+  <div class="container">
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+      <div style="position:relative; width:100%; margin-bottom:12px;">
+        <input type="text" id="searchBox" placeholder="Search..." style="padding:8px 32px 8px 8px; border-radius:6px; border:1px solid #ccc; width:100%; box-sizing:border-box;" />
+        <span style="position:absolute; right:8px; top:50%; transform:translateY(-50%); color:#888; pointer-events:none; font-size:16px;">🔍</span>
+      </div>
+
+      <!-- Phase 1 -->
+      <button class="phase-btn" data-target="p1">Phase-1</button>
+      <div id="p1" class="nested">
+        <button class="map-btn" data-target="p1map">Map</button>
+        <div id="p1map" class="nested">
+          <button class="file-btn" id="p1pdf">PDF</button>
+          <button class="file-btn" id="p1jpg">JPG</button>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <button class="phase-btn" data-target="p2">Phase-2</button>
+      <div id="p2" class="nested">
+        <button class="map-btn" data-target="p2map">Map</button>
+        <div id="p2map" class="nested">
+          <button class="file-btn" id="p2pdf">Show PDF</button>
+          <button class="file-btn" id="p2pdfDownload">Download PDF</button>
+          <button class="file-btn" id="p2jpg">Show JPG</button>
+          <button class="file-btn" id="p2jpgDownload">Download JPG</button>
+        </div>
+
+        <!-- Major Infrastructure -->
+        <button class="map-btn" data-target="infraMap">Major Infrastructure</button>
+        <div id="infraMap" class="nested">
+          <div style="display:flex; flex-direction:column; gap:4px; margin-left:8px; margin-top:4px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="circle-btn" data-file="data/Crusher.json" data-icon="icons/crusher.png"></button>
+              <span>Crusher</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="circle-btn" data-file="data/Gypsum_Quarry.json" data-icon="icons/gypsum.png"></button>
+              <span>Gypsum Quarry</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="circle-btn" data-file="data/Limestone_Quarry.json" data-icon="icons/limestone.png"></button>
+              <span>Limestone Quarry</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="circle-btn" data-file="data/Plant_Site.json" data-icon="icons/factory.png"></button>
+              <span>Plant Site</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="circle-btn" data-file="data/Propspect_Sites-04.json" data-icon="icons/prospect1.png"></button>
+              <span>Propspect Sites-04</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="circle-btn" data-file="data/Propspect_Sites-15.json" data-icon="icons/prospect2.png"></button>
+              <span>Propspect Sites-15</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="circle-btn" data-file="data/Solar_Plant.json" data-icon="icons/solar.png"></button>
+              <span>Solar Plant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consultant -->
+      <div class="consultant" aria-label="consultant">
+        <div class="text"><span>CONSULTANT:</span><span>NATIONAL ENGRING SERVICE&nbsp;&nbsp;PAKISTAN (PVT.) LIMITED</span></div>
+        <img src="nespak.png" alt="NESPAK">
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div id="map"></div>
+      <div class="basemap-square" id="basemapToggle" title="Basemaps">≡</div>
+      <div class="basemap-panel" id="basemapPanel" aria-hidden="true">
+        <div class="basemap-row" data-key="satellite"><div class="basemap-dot" id="dot-satellite"></div><div>Satellite</div></div>
+        <div class="basemap-row" data-key="street"><div class="basemap-dot" id="dot-street"></div><div>Street</div></div>
+        <div class="basemap-row" data-key="topo"><div class="basemap-dot" id="dot-topo"></div><div>Topographic</div></div>
+        <div class="basemap-row" data-key="hillshade"><div class="basemap-dot" id="dot-hillshade"></div><div>Hillshade</div></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Leaflet -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    /***** accordion *****/
+    document.querySelectorAll('.phase-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id=btn.dataset.target;
+        const el=document.getElementById(id);
+        el.style.display = el.style.display==='flex'?'none':'flex';
+        if(el.style.display==='flex') el.style.flexDirection='column';
+      });
+    });
+    document.querySelectorAll('.map-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id=btn.dataset.target;
+        const el=document.getElementById(id);
+        el.style.display = el.style.display==='flex'?'none':'flex';
+        if(el.style.display==='flex') el.style.flexDirection='column';
+      });
+    });
+
+    /***** map + basemaps *****/
+    const map=L.map('map').setView([31.5,73.0],7);
+    const baseLayers={
+      street:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}),
+      satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri'}),
+      topo:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'OpenTopoMap'}),
+      hillshade:L.tileLayer('https://tiles.wmflabs.org/hillshading/{z}/{x}/{y}.png',{attribution:'Hillshade'})
+    };
+    baseLayers.street.addTo(map);
+
+    function setBasemap(key){
+      for(const k in baseLayers){ if(map.hasLayer(baseLayers[k])) map.removeLayer(baseLayers[k]); }
+      baseLayers[key].addTo(map);
+      ['satellite','street','topo','hillshade'].forEach(k=>{
+        const d=document.getElementById('dot-'+k);
+        if(d){ d.classList.toggle('filled',k===key); d.classList.toggle('empty',k!==key); }
+      });
+    }
+    document.getElementById('dot-street').classList.add('filled');
+    ['satellite','topo','hillshade'].forEach(k=>{const d=document.getElementById('dot-'+k); if(d) d.classList.add('empty');});
+    const basemapToggle=document.getElementById('basemapToggle');
+    const basemapPanel=document.getElementById('basemapPanel');
+    basemapToggle.addEventListener('click',(e)=>{e.stopPropagation(); basemapPanel.style.display=basemapPanel.style.display==='block'?'none':'block';});
+    document.querySelectorAll('.basemap-row').forEach(row=>{
+      row.addEventListener('click',()=>{setBasemap(row.dataset.key); basemapPanel.style.display='none';});
+    });
+    document.addEventListener('click',(e)=>{if(!basemapPanel.contains(e.target)&&e.target!==basemapToggle) basemapPanel.style.display='none';});
+
+    /***** File buttons *****/
+    document.getElementById('p1pdf').addEventListener('click',()=>alert('Phase1 PDF placeholder'));
+    document.getElementById('p1jpg').addEventListener('click',()=>alert('Phase1 JPG placeholder'));
+
+    // Phase-2 PDF/JPG show + download
+    document.getElementById('p2pdf').addEventListener('click',()=>{window.open('files/01.pdf','_blank');});
+    document.getElementById('p2pdfDownload').addEventListener('click',()=>{
+      const a=document.createElement('a'); a.href='files/01.pdf'; a.download='01.pdf'; a.click();
+    });
+    document.getElementById('p2jpg').addEventListener('click',()=>{window.open('files/01.jpg','_blank');});
+    document.getElementById('p2jpgDownload').addEventListener('click',()=>{
+      const a=document.createElement('a'); a.href='files/01.jpg'; a.download='01.jpg'; a.click();
+    });
+
+    /***** Infrastructure circles *****/
+    document.querySelectorAll('.circle-btn').forEach(btn=>{
+      btn.dataset.color=btn.style.background;
+      btn.style.background='transparent'; btn.style.border='2px solid #555';
+      btn.addEventListener('click',()=>{
+        const file=btn.dataset.file; const iconUrl=btn.dataset.icon;
+        const isActive=btn.classList.contains('active');
+        if(isActive){
+          btn.style.background='transparent'; btn.style.border='2px solid #555'; btn.classList.remove('active');
+          if(btn.layer){map.removeLayer(btn.layer); btn.layer=null;}
+        } else {
+          btn.style.background=btn.dataset.color; btn.style.border='none'; btn.classList.add('active');
+          fetch(file).then(res=>res.json()).then(data=>{
+            btn.layer=L.geoJSON(data,{pointToLayer:(f,latlng)=>L.marker(latlng,{icon:L.icon({iconUrl:iconUrl,iconSize:[28,28],iconAnchor:[14,28]})})}).addTo(map);
+          }).catch(err=>alert(`Error loading ${file}`));
+        }
+      });
+    });
+  </script>
+</body>
+</html>
